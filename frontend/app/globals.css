@@ -1,0 +1,170 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+body {
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-up {
+  animation: fade-up 0.35s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-up {
+    animation: none;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: white !important;
+  }
+}
+
+/* ---------- Glass theme (inspired by Veen's FixFlow reference) ---------- */
+
+/* Fixed pastel mesh behind every page */
+.app-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  background: linear-gradient(135deg, #eef2ff 0%, #fdf2f8 35%, #ecfeff 70%, #f0fdf4 100%);
+}
+
+.blob {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(70px);
+  opacity: 0.55;
+  animation: float-slow 12s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+
+@keyframes float-slow {
+  0% {
+    transform: translate(0, 0) scale(1);
+  }
+  100% {
+    transform: translate(30px, -24px) scale(1.1);
+  }
+}
+
+/* Dark animated mesh for hero banners */
+.hero-mesh {
+  background: linear-gradient(125deg, #312e81 0%, #4f46e5 30%, #7c3aed 58%, #db2777 80%, #0d9488 100%);
+  background-size: 260% 260%;
+  animation: mesh-shift 16s ease infinite;
+}
+
+@keyframes mesh-shift {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.glass-dark {
+  background: rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+.lift {
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s ease;
+}
+.lift:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 20px 35px -14px rgba(79, 70, 229, 0.25);
+}
+
+.pulse-dot {
+  animation: live-pulse 2s infinite;
+}
+@keyframes live-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.6);
+  }
+  70% {
+    box-shadow: 0 0 0 8px rgba(16, 185, 129, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
+  }
+}
+
+@keyframes radar-sweep {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.radar-sweep {
+  transform-origin: 50% 50%;
+  animation: radar-sweep 6s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .blob,
+  .hero-mesh,
+  .radar-sweep,
+  .pulse-dot {
+    animation: none;
+  }
+}
+
+@media print {
+  .app-bg {
+    display: none;
+  }
+}
+
+/* ---------- Accessibility preferences (spec: large type, high contrast) ---------- */
+html.pref-large {
+  font-size: 118.75%;
+}
+html.pref-contrast .app-bg,
+html.pref-contrast .blob {
+  display: none;
+}
+html.pref-contrast body {
+  background: #ffffff;
+}
+html.pref-contrast [class*="bg-white/"] {
+  background-color: #ffffff !important;
+  backdrop-filter: none !important;
+}
+html.pref-contrast [class*="text-slate-4"],
+html.pref-contrast [class*="text-slate-5"] {
+  color: #1e293b !important;
+}
+html.pref-contrast [class*="border-white"] {
+  border-color: #64748b !important;
+}
+html.pref-contrast .hero-mesh {
+  background: #312e81;
+  animation: none;
+}

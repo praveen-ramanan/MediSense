@@ -1,0 +1,177 @@
+[
+  {
+    "drug_a": "warfarin",
+    "drug_b": "aspirin",
+    "severity": "major",
+    "mechanism": "Both drugs reduce clotting ability through different pathways, so combining them substantially increases the risk of serious bleeding.",
+    "recommendation": "Avoid combination unless a physician is actively monitoring INR and bleeding risk."
+  },
+  {
+    "drug_a": "warfarin",
+    "drug_b": "ibuprofen",
+    "severity": "major",
+    "mechanism": "NSAIDs like ibuprofen impair platelet function and can irritate the GI tract, compounding warfarin's anticoagulant effect and raising bleeding risk.",
+    "recommendation": "Avoid regular use; consult a physician for alternative pain relief."
+  },
+  {
+    "drug_a": "warfarin",
+    "drug_b": "clarithromycin",
+    "severity": "major",
+    "mechanism": "Clarithromycin inhibits the liver enzyme (CYP3A4) that breaks down warfarin, causing warfarin levels to rise and increasing bleeding risk.",
+    "recommendation": "Physician should monitor INR closely or select an alternative antibiotic."
+  },
+  {
+    "drug_a": "sildenafil",
+    "drug_b": "nitroglycerin",
+    "severity": "major",
+    "mechanism": "Both drugs lower blood pressure through the nitric oxide pathway; combined use can cause a severe, life-threatening drop in blood pressure.",
+    "recommendation": "Contraindicated. Do not combine under any circumstance without emergency medical guidance."
+  },
+  {
+    "drug_a": "sildenafil",
+    "drug_b": "isosorbide mononitrate",
+    "severity": "major",
+    "mechanism": "Nitrates combined with PDE5 inhibitors can cause dangerous hypotension due to additive vasodilation.",
+    "recommendation": "Contraindicated combination; seek physician guidance immediately."
+  },
+  {
+    "drug_a": "simvastatin",
+    "drug_b": "clarithromycin",
+    "severity": "major",
+    "mechanism": "Clarithromycin inhibits CYP3A4 metabolism of simvastatin, raising statin blood levels and increasing risk of muscle breakdown (rhabdomyolysis).",
+    "recommendation": "Avoid combination; consider temporarily pausing the statin or using an alternative antibiotic."
+  },
+  {
+    "drug_a": "metformin",
+    "drug_b": "furosemide",
+    "severity": "moderate",
+    "mechanism": "Furosemide can affect kidney function and fluid balance, which may alter metformin clearance and increase lactic acidosis risk in susceptible patients.",
+    "recommendation": "Monitor kidney function periodically when used together."
+  },
+  {
+    "drug_a": "lisinopril",
+    "drug_b": "ibuprofen",
+    "severity": "moderate",
+    "mechanism": "NSAIDs can reduce the blood-pressure-lowering effect of ACE inhibitors and may impair kidney function, especially with prolonged use.",
+    "recommendation": "Use the lowest effective NSAID dose for the shortest duration; monitor blood pressure and kidney function."
+  },
+  {
+    "drug_a": "lisinopril",
+    "drug_b": "losartan",
+    "severity": "moderate",
+    "mechanism": "Combining an ACE inhibitor with an ARB provides overlapping blockade of the renin-angiotensin system, raising the risk of high potassium and kidney impairment.",
+    "recommendation": "Generally avoided together; a physician should review the regimen."
+  },
+  {
+    "drug_a": "digoxin",
+    "drug_b": "furosemide",
+    "severity": "moderate",
+    "mechanism": "Furosemide can lower potassium and magnesium levels, which increases the heart's sensitivity to digoxin and raises the risk of toxicity.",
+    "recommendation": "Monitor electrolytes and digoxin levels regularly."
+  },
+  {
+    "drug_a": "fluoxetine",
+    "drug_b": "phenelzine",
+    "severity": "major",
+    "mechanism": "Combining an SSRI with an MAOI can cause serotonin syndrome, a potentially life-threatening excess of serotonin activity.",
+    "recommendation": "Contraindicated. A washout period of several weeks is typically required between the two medications."
+  },
+  {
+    "drug_a": "sertraline",
+    "drug_b": "phenelzine",
+    "severity": "major",
+    "mechanism": "Combining an SSRI with an MAOI can cause serotonin syndrome, a potentially life-threatening excess of serotonin activity.",
+    "recommendation": "Contraindicated. A washout period of several weeks is typically required between the two medications."
+  },
+  {
+    "drug_a": "alprazolam",
+    "drug_b": "diazepam",
+    "severity": "moderate",
+    "mechanism": "Combining two benzodiazepines compounds sedation and respiratory depression risk without added therapeutic benefit.",
+    "recommendation": "Avoid combining; a physician should consolidate to a single agent."
+  },
+  {
+    "drug_a": "zolpidem",
+    "drug_b": "diazepam",
+    "severity": "moderate",
+    "mechanism": "Both are central nervous system depressants; combined use increases sedation, dizziness, and fall risk, especially in older adults.",
+    "recommendation": "Avoid combined use unless specifically directed by a physician."
+  },
+  {
+    "drug_a": "omeprazole",
+    "drug_b": "clopidogrel",
+    "severity": "moderate",
+    "mechanism": "Omeprazole inhibits the CYP2C19 enzyme needed to activate clopidogrel, potentially reducing its antiplatelet effectiveness.",
+    "recommendation": "Consider an alternative acid-reducing medication with less CYP2C19 inhibition."
+  },
+  {
+    "drug_a": "warfarin",
+    "drug_b": "acetaminophen",
+    "severity": "minor",
+    "mechanism": "Regular high-dose acetaminophen use may modestly potentiate warfarin's anticoagulant effect.",
+    "recommendation": "Occasional use is typically safe; avoid frequent high doses without physician guidance."
+  },
+  {
+    "drug_a": "levothyroxine",
+    "drug_b": "omeprazole",
+    "severity": "minor",
+    "mechanism": "Proton pump inhibitors reduce stomach acid, which can slightly decrease levothyroxine absorption.",
+    "recommendation": "Separate dosing times by at least four hours and monitor thyroid levels."
+  },
+  {
+    "drug_a": "amlodipine",
+    "drug_b": "simvastatin",
+    "severity": "minor",
+    "mechanism": "Amlodipine modestly inhibits CYP3A4, which can raise simvastatin levels and slightly increase the risk of muscle-related side effects.",
+    "recommendation": "Limit simvastatin dose per prescribing guidance when combined with amlodipine."
+  },
+  {
+    "drug_a": "carbamazepine",
+    "drug_b": "diazepam",
+    "severity": "moderate",
+    "mechanism": "Carbamazepine induces liver enzymes that speed up diazepam breakdown, which can reduce its effectiveness unpredictably.",
+    "recommendation": "Monitor for reduced sedative effect; dose adjustment may be needed."
+  },
+  {
+    "drug_a": "phenytoin",
+    "drug_b": "warfarin",
+    "severity": "moderate",
+    "mechanism": "Phenytoin and warfarin interact bidirectionally through liver enzyme competition, causing unpredictable increases or decreases in warfarin effect.",
+    "recommendation": "Requires close INR monitoring whenever either drug dose changes."
+  },
+  {
+    "drug_a": "gabapentin",
+    "drug_b": "diphenhydramine",
+    "severity": "minor",
+    "mechanism": "Both cause central nervous system depression; combined use can increase drowsiness and impair coordination.",
+    "recommendation": "Use caution with activities requiring alertness, such as driving."
+  },
+  {
+    "drug_a": "loratadine",
+    "drug_b": "cetirizine",
+    "severity": "minor",
+    "mechanism": "Combining two antihistamines provides no added benefit and may increase sedation or side effects.",
+    "recommendation": "Use only one antihistamine at a time unless directed by a physician."
+  },
+  {
+    "drug_a": "ciprofloxacin",
+    "drug_b": "warfarin",
+    "severity": "moderate",
+    "mechanism": "Ciprofloxacin can inhibit warfarin metabolism, raising INR and bleeding risk.",
+    "recommendation": "Monitor INR closely during and after antibiotic treatment."
+  },
+  {
+    "drug_a": "azithromycin",
+    "drug_b": "simvastatin",
+    "severity": "minor",
+    "mechanism": "Unlike clarithromycin, azithromycin has weak CYP3A4 inhibition, but caution is still advised for muscle-related side effects.",
+    "recommendation": "Monitor for unusual muscle pain during concurrent use."
+  },
+  {
+    "drug_a": "metformin",
+    "drug_b": "insulin",
+    "severity": "moderate",
+    "mechanism": "Combining two glucose-lowering therapies increases the risk of hypoglycemia if doses are not carefully balanced.",
+    "recommendation": "Monitor blood glucose closely and adjust doses under physician supervision."
+  }
+]

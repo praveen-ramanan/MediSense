@@ -1,0 +1,22 @@
+# Backend (Python)
+backend/venv/
+backend/__pycache__/
+backend/**/__pycache__/
+backend/.pytest_cache/
+backend/.env
+backend/medisense.db
+medisense.db
+*.pyc
+
+# Frontend (Node/Next.js)
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+frontend/.env.local
+frontend/next-env.d.ts
+frontend/npm-debug.log*
+
+# Editor/OS
+.vscode/
+.DS_Store
+Thumbs.db
