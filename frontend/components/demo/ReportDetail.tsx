@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { ArrowLeft, SearchX } from "lucide-react";
 import { useDemo } from "@/lib/demo/store";
 import { SpecReportView } from "@/components/demo/SpecReportView";
@@ -27,4 +28,9 @@ export function ReportDetail({ id }: { id: string }) {
       <SpecReportView report={report} profile={profile} />
     </div>
   );
+}
+
+export function ReportDetailFromQuery() {
+  const id = useSearchParams().get("id") ?? "";
+  return <ReportDetail id={id} />;
 }

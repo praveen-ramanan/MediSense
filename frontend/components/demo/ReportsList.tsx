@@ -12,6 +12,7 @@ import { inputClass } from "@/components/ui/Field";
 import { PageHeader } from "@/components/demo/PageHeader";
 import { Empty } from "@/components/demo/Dashboard";
 import { cn } from "@/lib/utils";
+import { reportHref } from "@/lib/demo/routes";
 
 const LEVEL: Record<Report["overall"], { label: string; cls: string; h: number }> = {
   high: { label: "High", cls: "from-rose-500 to-pink-600", h: 100 },
@@ -53,7 +54,7 @@ export function ReportsList() {
           <p className="mb-3 text-sm font-bold text-slate-700">Risk over time</p>
           <div className="flex h-28 items-end gap-2">
             {trend.map((r) => (
-              <Link key={r.id} href={`/app/reports/${r.id}`} title={`${new Date(r.createdAt).toLocaleDateString()}: ${LEVEL[r.overall].label}`} className="flex h-full max-w-16 flex-1 flex-col justify-end">
+              <Link key={r.id} href={reportHref(r.id)} title={`${new Date(r.createdAt).toLocaleDateString()}: ${LEVEL[r.overall].label}`} className="flex h-full max-w-16 flex-1 flex-col justify-end">
                 <span className={cn("block rounded-t-lg bg-gradient-to-t", LEVEL[r.overall].cls)} style={{ height: `${LEVEL[r.overall].h}%` }} />
               </Link>
             ))}
@@ -81,7 +82,7 @@ export function ReportsList() {
         <ul className="space-y-2">
           {filtered.map((r) => (
             <li key={r.id}>
-              <Link href={`/app/reports/${r.id}`} className="lift flex items-center gap-4 rounded-2xl border border-white/70 bg-white/60 p-4 backdrop-blur-xl">
+              <Link href={reportHref(r.id)} className="lift flex items-center gap-4 rounded-2xl border border-white/70 bg-white/60 p-4 backdrop-blur-xl">
                 <span className={cn("h-12 w-2 rounded-full bg-gradient-to-b", LEVEL[r.overall].cls)} />
                 <div className="min-w-0 flex-1">
                   <p className="font-bold">{LEVEL[r.overall].label} risk · {r.findings.length} finding(s)</p>

@@ -13,6 +13,7 @@ import { inputClass } from "@/components/ui/Field";
 import { ImageDropzone } from "@/components/ImageDropzone";
 import { PageHeader } from "@/components/demo/PageHeader";
 import { cn } from "@/lib/utils";
+import { reportHref } from "@/lib/demo/routes";
 
 const STAGES = ["Uploading securely", "Reading text (OCR)", "Matching medicines"];
 const CHIP = {
@@ -87,7 +88,7 @@ export function ScanFlow() {
       reportId = report.id;
       return after;
     });
-    router.push(`/app/reports/${reportId}`);
+    router.push(reportHref(reportId));
   }
 
   const counts = { green: items.filter((i) => i.status === "green").length, amber: items.filter((i) => i.status === "amber").length, red: items.filter((i) => i.status === "red").length };

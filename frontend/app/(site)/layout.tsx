@@ -27,7 +27,8 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
             <Link href="/#safety">Safety and disclaimer</Link>
             <Link href="/app/profile#privacy">Privacy</Link>
             <Link href="/admin">Admin (demo)</Link>
-            <Link href="/live">Live API version</Link>
+            {/* The live version needs the FastAPI backend, so the static GitHub Pages build leaves it out. */}
+            {process.env.NEXT_PUBLIC_STATIC_EXPORT !== "1" && <Link href="/live">Live API version</Link>}
           </div>
         </div>
       </footer>

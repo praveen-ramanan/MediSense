@@ -10,6 +10,7 @@ import { useMinuteClock } from "@/lib/useLocalStorage";
 import { Card, SectionTitle } from "@/components/ui/Card";
 import { SeverityBadge } from "@/components/SeverityBadge";
 import { cn } from "@/lib/utils";
+import { reportHref } from "@/lib/demo/routes";
 
 const RISK_LABEL = { high: "High risk", moderate: "Moderate risk", low: "Low risk", none: "No known interactions" } as const;
 
@@ -105,7 +106,7 @@ export function Dashboard() {
               Latest report
             </SectionTitle>
             {latest ? (
-              <Link href={`/app/reports/${latest.id}`} className="lift block rounded-2xl bg-white/70 p-4 ring-1 ring-white">
+              <Link href={reportHref(latest.id)} className="lift block rounded-2xl bg-white/70 p-4 ring-1 ring-white">
                 <div className="flex items-center justify-between">
                   <p className="font-bold">{RISK_LABEL[latest.overall]}</p>
                   <ChevronRight className="h-4 w-4 text-slate-400" />

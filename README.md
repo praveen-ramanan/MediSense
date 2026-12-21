@@ -2,12 +2,13 @@
 
 > Know Your Medicines. Reduce Your Risks.
 
-> **Status: design proposal — not implemented.**
-> This repository documents the planned design for MediSense. No application code exists yet; every feature and component described below is planned, not available.
+> **Status: working prototype.** A FastAPI backend (deterministic interaction engine, brand→generic normalization, OCR, explanations) and a Next.js frontend, both with automated tests.
+>
+> **Try the demo: https://praveen-ramanan.github.io/MediSense/** — it runs entirely in your browser with sample data (stored in `localStorage`), so no account or backend is needed. The version that talks to the real backend lives at `/live` when you run the app locally.
 
-MediSense is a planned medication safety assistant that would help patients and caregivers identify potential drug-drug interactions from prescriptions using a deterministic interaction engine and plain-language explanations.
+MediSense is a medication safety assistant that helps patients and caregivers identify potential drug-drug interactions from prescriptions using a deterministic interaction engine and plain-language explanations.
 
-Unlike systems that rely on LLMs for medical reasoning, MediSense is designed to perform interaction detection through a curated drug interaction dataset. The LLM would be used only to explain verified interactions in a patient-friendly manner.
+Unlike systems that rely on LLMs for medical reasoning, MediSense performs interaction detection through a curated drug interaction dataset. The LLM is used only to explain verified interactions in a patient-friendly manner.
 
 ---
 
@@ -21,7 +22,7 @@ Manually checking every prescription is time-consuming, and most patients have n
 
 ## Solution
 
-MediSense is designed to let users:
+MediSense lets users:
 
 - Create a patient profile
 - Upload or type prescriptions
@@ -33,7 +34,7 @@ MediSense is designed to let users:
 
 ---
 
-## Planned Features
+## Features
 
 - Patient profile management
 - Prescription image upload
@@ -47,7 +48,7 @@ MediSense is designed to let users:
 
 ---
 
-## Planned Tech Stack
+## Tech Stack
 
 ### Frontend
 - React
@@ -71,7 +72,7 @@ MediSense is designed to let users:
 
 ---
 
-## Planned Workflow
+## Workflow
 
 Patient Profile
 
@@ -118,10 +119,13 @@ MediSense/
 │   ├── requirements.txt
 │   └── .env.example
 ├── frontend/                 # Next.js (App Router) + React + Tailwind
-│   ├── app/                  # Pages: /, /patients/[id], /reports/[prescriptionId]
-│   ├── components/           # PatientForm, PrescriptionForm, RiskReportView, ...
+│   ├── app/                  # Demo (/, /app, /care, /admin) and live-API pages (/live)
+│   ├── components/           # UI components; components/demo = browser-only demo
 │   ├── lib/api.ts             # Typed fetch client for the backend
+│   ├── lib/demo/              # In-browser demo engine, sample data, localStorage store
 │   └── .env.local.example
+├── .github/workflows/
+│   └── pages.yml             # Lint, typecheck, tests, static build, deploy demo to GitHub Pages
 └── docs/
     ├── KNOWLEDGE_BASE.md          # Concepts, architecture, tradeoffs
     ├── IMPLEMENTATION_WORKFLOW.md # Exact step-by-step build workflow
@@ -167,14 +171,28 @@ copy .env.local.example .env.local   # Windows: copy, macOS/Linux: cp
 npm run dev
 ```
 
-Verify: open http://localhost:3000 — you should see the Patients page.
+Verify: open http://localhost:3000 for the demo, or http://localhost:3000/live for the version backed by the FastAPI server.
 
 ### 3. Run the tests
 
 ```bash
 cd backend
 venv\Scripts\python -m pytest -v
+
+cd ../frontend
+npm test            # Vitest unit and component tests
+npm run typecheck
+npm run lint
 ```
+
+### 4. Build the static demo (what GitHub Pages serves)
+
+```bash
+cd frontend
+STATIC_EXPORT=1 npx next build    # PowerShell: $env:STATIC_EXPORT="1"; npx next build
+```
+
+The output goes to `frontend/out` and is served under `/MediSense`. The workflow in `.github/workflows/pages.yml` runs lint, typecheck and tests, removes the server-only `/live` pages, builds the static site and deploys it on every push to `main`.
 
 ### Environment variables
 
@@ -219,7 +237,7 @@ Always consult a qualified healthcare professional before making medication deci
 
 ---
 
-**Interface screenshots** (not produced by code in this repository):
+**Early interface concepts** (from before the current frontend; see the [live demo](https://praveen-ramanan.github.io/MediSense/) for the app as built):
 
 <img width="1236" height="806" alt="image" src="https://github.com/user-attachments/assets/6b10f72b-ad37-4755-a5be-659ffed6a40d" />
 <img width="742" height="817" alt="image" src="https://github.com/user-attachments/assets/e994292b-7c78-464a-bdd0-60364db63095" />

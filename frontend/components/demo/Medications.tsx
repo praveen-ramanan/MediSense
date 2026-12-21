@@ -17,6 +17,7 @@ import { PageHeader } from "@/components/demo/PageHeader";
 import { Empty } from "@/components/demo/Dashboard";
 import { useToast } from "@/components/Toaster";
 import { cn } from "@/lib/utils";
+import { reportHref } from "@/lib/demo/routes";
 
 export function ConfidenceBadge({ med }: { med: Pick<Medication, "confidence" | "userConfirmed" | "matchScore"> }) {
   if (med.confidence === "exact") return <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-bold text-emerald-700">exact match</span>;
@@ -73,7 +74,7 @@ export function Medications() {
       id = report.id;
       return next;
     });
-    router.push(`/app/reports/${id}`);
+    router.push(reportHref(id));
   }
 
   return (
