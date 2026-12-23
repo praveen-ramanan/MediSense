@@ -23,21 +23,21 @@
   {
     "drug_a": "sildenafil",
     "drug_b": "nitroglycerin",
-    "severity": "major",
+    "severity": "contraindicated",
     "mechanism": "Both drugs lower blood pressure through the nitric oxide pathway; combined use can cause a severe, life-threatening drop in blood pressure.",
     "recommendation": "Contraindicated. Do not combine under any circumstance without emergency medical guidance."
   },
   {
     "drug_a": "sildenafil",
     "drug_b": "isosorbide mononitrate",
-    "severity": "major",
+    "severity": "contraindicated",
     "mechanism": "Nitrates combined with PDE5 inhibitors can cause dangerous hypotension due to additive vasodilation.",
     "recommendation": "Contraindicated combination; seek physician guidance immediately."
   },
   {
     "drug_a": "simvastatin",
     "drug_b": "clarithromycin",
-    "severity": "major",
+    "severity": "contraindicated",
     "mechanism": "Clarithromycin inhibits CYP3A4 metabolism of simvastatin, raising statin blood levels and increasing risk of muscle breakdown (rhabdomyolysis).",
     "recommendation": "Avoid combination; consider temporarily pausing the statin or using an alternative antibiotic."
   },
@@ -72,14 +72,14 @@
   {
     "drug_a": "fluoxetine",
     "drug_b": "phenelzine",
-    "severity": "major",
+    "severity": "contraindicated",
     "mechanism": "Combining an SSRI with an MAOI can cause serotonin syndrome, a potentially life-threatening excess of serotonin activity.",
     "recommendation": "Contraindicated. A washout period of several weeks is typically required between the two medications."
   },
   {
     "drug_a": "sertraline",
     "drug_b": "phenelzine",
-    "severity": "major",
+    "severity": "contraindicated",
     "mechanism": "Combining an SSRI with an MAOI can cause serotonin syndrome, a potentially life-threatening excess of serotonin activity.",
     "recommendation": "Contraindicated. A washout period of several weeks is typically required between the two medications."
   },
@@ -100,14 +100,14 @@
   {
     "drug_a": "omeprazole",
     "drug_b": "clopidogrel",
-    "severity": "moderate",
+    "severity": "major",
     "mechanism": "Omeprazole inhibits the CYP2C19 enzyme needed to activate clopidogrel, potentially reducing its antiplatelet effectiveness.",
     "recommendation": "Consider an alternative acid-reducing medication with less CYP2C19 inhibition."
   },
   {
     "drug_a": "warfarin",
     "drug_b": "acetaminophen",
-    "severity": "minor",
+    "severity": "moderate",
     "mechanism": "Regular high-dose acetaminophen use may modestly potentiate warfarin's anticoagulant effect.",
     "recommendation": "Occasional use is typically safe; avoid frequent high doses without physician guidance."
   },
@@ -121,7 +121,7 @@
   {
     "drug_a": "amlodipine",
     "drug_b": "simvastatin",
-    "severity": "minor",
+    "severity": "moderate",
     "mechanism": "Amlodipine modestly inhibits CYP3A4, which can raise simvastatin levels and slightly increase the risk of muscle-related side effects.",
     "recommendation": "Limit simvastatin dose per prescribing guidance when combined with amlodipine."
   },

@@ -1,140 +1,157 @@
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8000";
+import type { Duplicate,
+  AppState,
+  ChatReply,
+  ChatStatus,
+  ConsentKey,
+  Cycle,
+  Medication,
+  MedicineMatch,
+  Plan,
+  Portal,
+  Profile,
+  ReminderSettings,
+  Report,
+  Scan,
+  Scope,
+  Severity,
+  Understood,
+  User,
+} from "@/lib/app/types";
 
-export type Patient = {
-  id: number;
-  name: string;
-  age: number | null;
-  notes: string | null;
-  created_at: string;
-};
-
-export type Prescription = {
-  id: number;
-  patient_id: number;
-  source: "manual" | "ocr";
-  raw_text: string | null;
-  created_at: string;
-};
-
-export type NormalizedMedicine = {
-  input_name: string;
-  generic_name: string;
-  matched_brand: string | null;
-  match_score: number;
-  confidence: "exact" | "fuzzy" | "unknown";
-};
-
-export type InteractionResult = {
-  drug_a: string;
-  drug_b: string;
-  severity: "major" | "moderate" | "minor";
-  mechanism: string;
-  recommendation: string;
-  explanation: string | null;
-};
-
-export type UnknownPair = {
-  drug_a: string;
-  drug_b: string;
-  reason: string;
-};
-
-export type RiskReport = {
-  prescription_id: number;
-  patient_id: number;
-  medicines: NormalizedMedicine[];
-  interactions: InteractionResult[];
-  unknown_pairs: UnknownPair[];
-  overall_risk_level: "high" | "moderate" | "low" | "none";
-};
-
-class ApiError extends Error {
+/** Every failed call becomes one of these. `message` is safe to show to the user. */
+export class ApiError extends Error {
   constructor(
     message: string,
-    public status: number
+    public status: number,
+    public code: string
   ) {
     super(message);
     this.name = "ApiError";
   }
 }
 
-const FIELD_LABELS: Record<string, string> = {
-  name: "Name",
-  age: "Age",
-  notes: "Notes",
-  medicine_names: "Medicines",
-  patient_id: "Patient",
-  file: "Image",
+export const OFFLINE_MESSAGE = "Can’t reach the MediSense server. Check that the backend is running, then try again.";
+
+export async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
+  let response: Response;
+  try {
+    response = await fetch(`/api${path}`, { cache: "no-store", ...init });
+  } catch (error) {
+    if (error instanceof DOMException && error.name === "AbortError") throw error;
+    throw new ApiError(OFFLINE_MESSAGE, 0, "offline");
+  }
+  if (response.status === 204) return undefined as T;
+  const body = await response.json().catch(() => null);
+  if (response.ok) return body as T;
+  // The backend always answers {code, message, request_id}. Anything else came
+  // from the Next.js proxy, which means the backend itself is not running.
+  if (typeof body?.message !== "string") throw new ApiError(OFFLINE_MESSAGE, response.status, "offline");
+  throw new ApiError(body.message, response.status, body.code ?? "error");
+}
+
+export function send<T = void>(method: "POST" | "PUT" | "PATCH" | "DELETE", path: string, body?: unknown) {
+  return request<T>(path, {
+    method,
+    ...(body !== undefined && { headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }),
+  });
+}
+
+export type RegisterBody = {
+  name: string;
+  email: string;
+  password: string;
+  acceptTerms: boolean;
+  healthConsent: boolean;
+  aiConsent: boolean;
+  communicationsConsent: boolean;
+  dob: string;
+  allergies: string[];
 };
 
-/**
- * Turn a FastAPI error body into one readable sentence.
- * FastAPI sends `detail` as a string for HTTPException, but as an array of
- * `{loc, msg, type}` objects for 422 validation errors.
- */
-export function formatApiErrorDetail(body: unknown, fallback: string): string {
-  const detail = (body as { detail?: unknown } | null)?.detail;
-  if (typeof detail === "string" && detail.trim()) return detail;
-  if (Array.isArray(detail)) {
-    const messages = detail
-      .map((item) => {
-        if (typeof item === "string") return item;
-        if (!item || typeof item !== "object") return null;
-        const { loc, msg } = item as { loc?: unknown; msg?: unknown };
-        if (typeof msg !== "string") return null;
-        const field = Array.isArray(loc)
-          ? loc.filter((p) => p !== "body" && p !== "query" && p !== "path").at(-1)
-          : undefined;
-        if (field === undefined || typeof field === "number") return msg;
-        const label = FIELD_LABELS[String(field)] ?? String(field);
-        return `${label}: ${msg}`;
-      })
-      .filter((m): m is string => Boolean(m));
-    if (messages.length > 0) return messages.join(" · ");
-  }
-  return fallback || "Request failed.";
-}
+export type Meta = {
+  demoAccounts: { portal: Portal; name: string; email: string }[];
+  demoPassword: string | null;
+};
 
-async function throwIfNotOk(response: Response) {
-  if (response.ok) return;
-  const body = await response.json().catch(() => null);
-  throw new ApiError(formatApiErrorDetail(body, response.statusText), response.status);
-}
-
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(`${API_BASE_URL}${path}`, {
-    headers: { "Content-Type": "application/json" },
-    ...init,
-  });
-  await throwIfNotOk(response);
-  return response.json() as Promise<T>;
-}
+export type NewMedicine = Pick<Medication, "rawName" | "strength" | "form" | "times" | "withFood">;
+export type NewRule = {
+  drugA: string;
+  drugB: string;
+  severity: Severity;
+  mechanism: string;
+  recommendation: string;
+  source: string;
+};
 
 export const api = {
-  listPatients: () => request<Patient[]>("/patients"),
-  getPatient: (id: number) => request<Patient>(`/patients/${id}`),
-  createPatient: (data: { name: string; age?: number | null; notes?: string | null }) =>
-    request<Patient>("/patients", { method: "POST", body: JSON.stringify(data) }),
+  meta: () => request<Meta>("/meta"),
+  state: () => request<AppState>("/state"),
+  report: (id: string) => request<Report>(`/reports/${encodeURIComponent(id)}`),
 
-  listPrescriptions: (patientId: number) =>
-    request<Prescription[]>(`/prescriptions/patient/${patientId}`),
-  createManualPrescription: (patientId: number, medicineNames: string[]) =>
-    request<RiskReport>("/prescriptions/manual", {
-      method: "POST",
-      body: JSON.stringify({ patient_id: patientId, medicine_names: medicineNames }),
-    }),
-  createOcrPrescription: async (patientId: number, file: File): Promise<RiskReport> => {
-    const formData = new FormData();
-    formData.append("file", file);
-    const response = await fetch(`${API_BASE_URL}/prescriptions/ocr/${patientId}`, {
-      method: "POST",
-      body: formData,
-    });
-    await throwIfNotOk(response);
-    return response.json();
+  me: () => request<User>("/auth/me"),
+  register: (body: RegisterBody) => send<User>("POST", "/auth/register", body),
+  login: (email: string, password: string, portal: Portal) => send<User>("POST", "/auth/login", { email, password, portal }),
+  logout: () => send("POST", "/auth/logout"),
+  forgot: (email: string) => send<{ message: string }>("POST", "/auth/forgot", { email }),
+  reset: (token: string, password: string) => send("POST", "/auth/reset", { token, password }),
+  changePassword: (currentPassword: string, newPassword: string) =>
+    send("POST", "/auth/password", { currentPassword, newPassword }),
+
+  addProfile: (body: { name: string; dob: string; relation: string }) => send<{ id: string }>("POST", "/profiles", body),
+  updateProfile: (id: string, patch: Partial<Pick<Profile, "name" | "dob" | "sex" | "conditions" | "allergies">>) =>
+    send("PATCH", `/profiles/${id}`, patch),
+  deleteProfile: (id: string) => send("DELETE", `/profiles/${id}`),
+
+  addMedication: (profileId: string, body: NewMedicine) =>
+    send<Pick<Medication, "id" | "confidence" | "generic"> & { duplicates: Duplicate[] }>("POST", `/profiles/${profileId}/medications`, body),
+  confirmMedication: (id: string, generic: string) => send("POST", `/medications/${id}/confirm`, { generic }),
+  updateMedication: (id: string, patch: Partial<Pick<Medication, "status" | "times" | "withFood">>) =>
+    send("PATCH", `/medications/${id}`, patch),
+  deleteMedication: (id: string) => send("DELETE", `/medications/${id}`),
+  setDose: (profileId: string, dose: { medicationId: string; day: string; time: string; taken: boolean }) =>
+    send("PUT", `/profiles/${profileId}/doses`, dose),
+  runCheck: (profileId: string) => send<{ id: string }>("POST", `/profiles/${profileId}/checks`),
+
+  chatStatus: () => request<ChatStatus>("/chat/status"),
+  chat: (
+    profileId: string,
+    body: {
+      message: string;
+      earlier: string[];
+      understood?: Understood;
+      confirmed?: { name: string; generic: string }[];
+      rejected?: string[];
+    }
+  ) => send<ChatReply>("POST", `/profiles/${profileId}/chat`, body),
+
+  searchMedicines: (q: string, signal?: AbortSignal) =>
+    request<{ label: string; generic: string }[]>(`/medicines/search?q=${encodeURIComponent(q)}`, { signal }),
+  matchMedicine: (name: string, signal?: AbortSignal) =>
+    request<MedicineMatch>(`/medicines/match?name=${encodeURIComponent(name)}`, { signal }),
+
+  scanImage: (profileId: string, file: File) => {
+    const body = new FormData();
+    body.append("file", file);
+    return request<Scan>(`/profiles/${profileId}/scans/image`, { method: "POST", body });
   },
-  getReport: (prescriptionId: number) =>
-    request<RiskReport>(`/prescriptions/${prescriptionId}/report`),
-};
+  scanText: (profileId: string, text: string) => send<Scan>("POST", `/profiles/${profileId}/scans/text`, { text }),
+  confirmScan: (
+    id: string,
+    items: { name: string; strength: string; confirmedGeneric: string }[],
+    saveToList: boolean
+  ) => send<{ id: string }>("POST", `/scans/${id}/confirm`, { items, saveToList }),
 
-export { ApiError };
+  invite: (profileId: string, body: { name: string; email: string; scopes: Scope[]; expiresAt: string }) =>
+    send<{ id: string; code: string }>("POST", `/profiles/${profileId}/grants`, body),
+  revokeGrant: (id: string) => send("POST", `/grants/${id}/revoke`),
+  acceptInvite: (id: string, code: string) => send("POST", `/invites/${id}/accept`, { code }),
+  declineInvite: (id: string) => send("POST", `/invites/${id}/decline`),
+
+  setConsent: (key: ConsentKey, granted: boolean) => send("PUT", `/consents/${key}`, { granted }),
+  setReminders: (patch: Partial<ReminderSettings>) => send("PATCH", "/reminder-settings", patch),
+  markAllRead: () => send("POST", "/notifications/read"),
+  changePlan: (plan: Plan, cycle: Cycle) => send("PUT", "/plan", { plan, cycle }),
+  createTicket: (subject: string, message: string) => send("POST", "/tickets", { subject, message }),
+  exportAccount: () => request<unknown>("/account/export"),
+  deleteAccount: (password: string) => send("POST", "/account/delete", { password }),
+};

@@ -52,5 +52,6 @@
   "aspirin": "aspirin",
   "ibuprofen": "ibuprofen",
   "warfarin": "warfarin",
-  "acetaminophen": "acetaminophen"
+  "acetaminophen": "acetaminophen",
+  "paracetamol": "acetaminophen"
 }

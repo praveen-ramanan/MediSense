@@ -168,3 +168,18 @@ html.pref-contrast .hero-mesh {
   background: #312e81;
   animation: none;
 }
+
+/* Numbered pin on the pharmacy map */
+.map-pin {
+  display: flex;
+  height: 30px;
+  width: 30px;
+  align-items: center;
+  justify-content: center;
+  border: 3px solid #fff;
+  border-radius: 9999px;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+  box-shadow: 0 3px 8px rgb(15 23 42 / 0.4);
+}

@@ -123,6 +123,26 @@ app = FastAPI(..., lifespan=lifespan)
 
 ---
 
+## Issue 5: A generic name typed directly was "unknown"
+
+**Symptom:** "clarithromycin" was not recognised, so clarithromycin + simvastatin, a major interaction, was silently not checked.
+**Root cause:** Names were matched against brand names only. A generic was found only when some brand mapped to it with a similar spelling.
+**Fix:** `normalization_service` matches against brands, generics and every drug named in a rule.
+**Prevention:** A test checks that every drug in the rules is recognised exactly.
+
+## Issue 6: Photo reading took 0.4 s alone and over 10 s on a busy computer
+
+**Symptom:** The browser test for the sample photo timed out while other tests ran.
+**Root cause:** Tesseract starts one thread per core, and those threads wait for each other when the CPU is busy.
+**Fix:** `OMP_THREAD_LIMIT=1`. Alone it is just as fast.
+
+## Issue 7: A photo over 10 MB gave "Internal Server Error"
+
+**Root cause:** Next.js cuts off request bodies at 10 MB when it passes them on, so the backend never got the whole request and could not send its own message.
+**Fix:** `proxyClientMaxBodySize: "20mb"` in `next.config.ts`. The backend still refuses files over 10 MB, with a readable message.
+
+---
+
 ## Non-Issues Worth Recording (Decisions Made Proactively, Not Failures Hit)
 
 These were **not** debugged failures — they are documented here only to distinguish "we avoided this" from "this broke and got fixed," per the instruction to be honest about what actually happened.

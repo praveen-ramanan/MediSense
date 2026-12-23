@@ -1,76 +1,97 @@
-import io
-import re
+"""Reads a prescription photo with Tesseract. Returns lines of text, never a diagnosis.
 
-from PIL import Image
+This module is the seam for a better reader later: anything that returns a list
+of OcrLine can replace `read_image`, and the review screen stays the same.
+"""
+
+import io
+import os
+from collections import defaultdict
+from dataclasses import dataclass
+
+from PIL import Image, ImageOps, UnidentifiedImageError
 
 from app.core.config import get_settings
 
-# Words that commonly appear on prescriptions alongside a drug name but are not
-# part of it. Stripped out before treating a line as a medicine name candidate.
-DOSAGE_PATTERN = re.compile(
-    r"\b\d+\s?(mg|mcg|ml|g|iu|units?)\b|"
-    r"\b(once|twice|thrice|daily|nightly|weekly|morning|evening|night)\b|"
-    r"\b\d+\s?x\s?\d*\b|"
-    r"\btab(let)?s?\b|\bcap(sule)?s?\b",
-    re.IGNORECASE,
-)
+# The Windows installer puts it here and does not add it to PATH.
+WINDOWS_TESSERACT = r"C:\Program Files\Tesseract-OCR\tesseract.exe"
+MAX_PIXELS = 50_000_000
+MIN_WIDTH = 1200  # small photos are enlarged, Tesseract needs ~30 px tall letters
 
 
 class OCRUnavailableError(RuntimeError):
-    """Raised when the Tesseract binary is not installed/configured on this
-    machine. This is an environment issue, not an application bug."""
+    """The Tesseract program is not installed. An environment issue, not a bug."""
 
 
-def _configure_tesseract() -> None:
+class UnreadableImageError(ValueError):
+    """The upload is not an image we can open."""
+
+
+@dataclass(frozen=True)
+class OcrLine:
+    text: str
+    confidence: int  # 0-100
+
+
+def _tesseract():
     import pytesseract
+
+    # Tesseract's own threads fight over a busy CPU: a 0.4 s read then takes 10 s or more.
+    os.environ.setdefault("OMP_THREAD_LIMIT", "1")
 
     settings = get_settings()
     if settings.tesseract_cmd:
         pytesseract.pytesseract.tesseract_cmd = settings.tesseract_cmd
+    elif os.path.isfile(WINDOWS_TESSERACT):
+        pytesseract.pytesseract.tesseract_cmd = WINDOWS_TESSERACT
+    return pytesseract
 
 
-def extract_text_from_image(image_bytes: bytes) -> str:
-    """Run OCR over a prescription image and return raw extracted text.
-
-    Requires the Tesseract OCR binary to be installed separately from the
-    Python 'pytesseract' wrapper. Raises OCRUnavailableError with a clear
-    message if it cannot be found, instead of letting a cryptic OS error
-    propagate.
-    """
+def ocr_available() -> bool:
     try:
-        import pytesseract
-        from pytesseract import TesseractNotFoundError
-    except ImportError as exc:  # pragma: no cover - optional dependency
-        raise OCRUnavailableError(
-            "The 'pytesseract' package is not installed. Run: pip install pytesseract"
-        ) from exc
+        _tesseract().get_tesseract_version()
+        return True
+    except Exception:
+        return False
 
-    _configure_tesseract()
 
+def _open(image_bytes: bytes) -> Image.Image:
     try:
         image = Image.open(io.BytesIO(image_bytes))
-        return pytesseract.image_to_string(image)
-    except TesseractNotFoundError as exc:
+        if image.width * image.height > MAX_PIXELS:
+            raise UnreadableImageError("That image is too large. Try a smaller photo.")
+        # Phones store the rotation separately, so apply it before reading.
+        image = ImageOps.exif_transpose(image).convert("L")
+    except (UnidentifiedImageError, Image.DecompressionBombError, OSError, SyntaxError) as exc:
+        raise UnreadableImageError("We could not open that file as an image.") from exc
+    if image.width < MIN_WIDTH:
+        scale = MIN_WIDTH / image.width
+        image = image.resize((MIN_WIDTH, max(1, round(image.height * scale))), Image.Resampling.LANCZOS)
+    return ImageOps.autocontrast(image)
+
+
+def read_image(image_bytes: bytes) -> list[OcrLine]:
+    image = _open(image_bytes)
+    pytesseract = _tesseract()
+    try:
+        data = pytesseract.image_to_data(
+            image, config="--psm 6", output_type=pytesseract.Output.DICT, timeout=30
+        )
+    except pytesseract.TesseractNotFoundError as exc:
         raise OCRUnavailableError(
-            "Tesseract OCR binary was not found on this system. Install it "
-            "separately (e.g. 'winget install UB-Mannheim.TesseractOCR' on "
-            "Windows, 'brew install tesseract' on macOS, or "
-            "'apt install tesseract-ocr' on Linux) and, if needed, set "
-            "TESSERACT_CMD in the backend .env to its full path."
+            "Photo reading needs the Tesseract program, which is not installed on the server. "
+            "You can type the prescription lines instead."
         ) from exc
+    except RuntimeError as exc:  # pytesseract raises this on timeout
+        raise UnreadableImageError("Reading that photo took too long. Try a smaller or clearer one.") from exc
 
-
-def extract_candidate_medicine_lines(raw_text: str) -> list[str]:
-    """Heuristically split OCR output into candidate medicine name tokens.
-
-    This is intentionally simple: prescriptions are free-form, so we strip
-    dosage/frequency wording and keep the leading word(s) of each non-empty
-    line. It is a best-effort heuristic, not a medical NLP model - normalization
-    and interaction lookup downstream are what provide the real safety value.
-    """
-    candidates: list[str] = []
-    for line in raw_text.splitlines():
-        cleaned = DOSAGE_PATTERN.sub("", line).strip(" -.,:;\t")
-        if len(cleaned) >= 3:
-            candidates.append(cleaned.split(",")[0].strip())
-    return candidates
+    words: dict[tuple, list[tuple[str, float]]] = defaultdict(list)
+    for i, text in enumerate(data["text"]):
+        confidence = float(data["conf"][i])
+        if text.strip() and confidence >= 0:
+            key = (data["block_num"][i], data["par_num"][i], data["line_num"][i])
+            words[key].append((text.strip(), confidence))
+    return [
+        OcrLine(" ".join(t for t, _ in line), round(sum(c for _, c in line) / len(line)))
+        for line in words.values()
+    ]

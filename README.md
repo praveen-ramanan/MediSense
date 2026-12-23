@@ -1,226 +1,91 @@
 # MediSense
 
-> Know Your Medicines. Reduce Your Risks.
+> Know your medicines. Reduce your risks.
 
-> **Status: design proposal — not implemented.**
-> This repository documents the planned design for MediSense. No application code exists yet; every feature and component described below is planned, not available.
+MediSense helps patients and family caregivers check whether medicines can be taken together. You keep a medicine list or scan a prescription, **confirm what was read**, and get a report with each known interaction, why it happens and where the information comes from.
 
-MediSense is a planned medication safety assistant that would help patients and caregivers identify potential drug-drug interactions from prescriptions using a deterministic interaction engine and plain-language explanations.
+The check is a lookup in a curated dataset, never an AI guess. AI (optional) only rewords findings that are already verified and reads chat questions. A pair that is not in the dataset is reported as "No interaction found in our dataset; this does not guarantee safety", and an unknown medicine is listed as "not assessed".
 
-Unlike systems that rely on LLMs for medical reasoning, MediSense is designed to perform interaction detection through a curated drug interaction dataset. The LLM would be used only to explain verified interactions in a patient-friendly manner.
+> **Status: student project that runs on your own computer.** The dataset has about 30,000 interaction pairs, picked out of US drug labels by fixed rules or taken from a US government list that stopped in 2014, and has **not** been clinically reviewed. Do not use it for real medical decisions.
 
----
+## Start it
 
-## Problem
+**Windows:** double-click `start.bat`. It installs what is missing, creates demo accounts, starts both servers and opens http://localhost:3000/login.
 
-Patients taking medicines from multiple doctors or pharmacies often face the risk of harmful drug interactions.
+**By hand** (Python 3.11+, Node.js 20.9+):
 
-Manually checking every prescription is time-consuming, and most patients have no accessible way to verify potential interactions before taking their medications.
+```bash
+# Terminal 1
+cd backend
+python -m venv venv
+venv\Scripts\activate            # macOS/Linux: source venv/bin/activate
+pip install -r requirements.txt
+python -m app.seed               # demo accounts, optional
+uvicorn app.main:app --port 8000
 
----
+# Terminal 2
+cd frontend
+npm install
+npm run dev                      # http://localhost:3000
+```
 
-## Solution
+Photo reading needs the free Tesseract program: `winget install UB-Mannheim.TesseractOCR`. Without it you can type the prescription lines.
 
-MediSense is designed to let users:
+### Demo accounts
 
-- Create a patient profile
-- Upload or type prescriptions
-- Extract medicines using OCR
-- Normalize brand names to generic names
-- Detect known drug interactions
-- Receive easy-to-understand explanations
-- Clearly distinguish between known interactions and unknown combinations
+Password for all: `Demo-pass-2026`. The login page has one-click buttons for them.
 
----
+| Portal | Email | What to look at |
+| --- | --- | --- |
+| Patient | `asha@example.com` | Three family profiles; Lakshmi's report has a major finding |
+| Caregiver | `karthik@example.com` | Lakshmi's profile, shared with view and tick-dose rights |
+| Staff | `meera@medisense.example` | Wrote a rule and cannot approve it herself |
+| Staff | `rahul@medisense.example` | Second reviewer: approves and publishes that rule |
 
-## Planned Features
+`python -m app.seed --reset` puts them back to the start.
 
-- Patient profile management
-- Prescription image upload
-- OCR-based medicine extraction
-- Brand → Generic medicine normalization
-- Deterministic drug interaction lookup
-- Context-aware plain-language explanations
-- Explicit handling of unknown interactions
-- Risk-level visualization
-- Safety-first design
+## What it does
 
----
+- **Three portals**: patient `/app`, caregiver `/care`, staff `/admin`. The server checks every request, not only the page.
+- **Medicine list** with brand-to-generic matching. A fuzzy match must be confirmed before it can enter a check.
+- **220,000 Indian product names** matched to ingredients. A name with several meanings is never guessed.
+- **Double-dose warning** when two medicines share an ingredient, such as Dolo 650 and Combiflam.
+- **Prescription scan**: photo or typed lines, a review screen, then a check against the current list too. Photos are never stored.
+- **Ask MediSense**, a chatbot that answers from the checker and names its sources. Optional AI reads the question, never the answer. Setup: [docs/CHATBOT.md](docs/CHATBOT.md).
+- **Reports** are saved snapshots with the ruleset version, printable and searchable.
+- **Reminders** while the site is open in a tab, daily ticks, late doses shown to caregivers.
+- **Caregiver sharing** by one-time code, with limited rights, an end date and instant revoke.
+- **Staff console**: rules need two different people, and a rule that changes a reviewed pair cannot be published.
+- **Pharmacy finder** on a street map (OpenStreetMap).
+- **Privacy**: consents, access log, data export, account deletion.
 
-## Planned Tech Stack
+**Not real yet:** billing is a labelled demo (no payment), no email is sent (reset links are printed in the backend window), no notifications when the site is closed.
 
-### Frontend
-- React
-- Next.js
+## Test it
 
-### Backend
-- FastAPI
+```bash
+cd backend  && venv\Scripts\python -m pytest -q     # rules, access rights, sessions, scan
+cd frontend && npm test && npm run lint && npm run typecheck
+cd frontend && npx playwright install chromium      # once
+cd frontend && npm run e2e                          # real browser, own ports and database
+```
 
-### AI
-- Gemini API (Explanation only)
+## How good is the data?
 
-### OCR
-- Tesseract OCR
+See [docs/DATA_QUALITY.md](docs/DATA_QUALITY.md) for the measurements and [SOURCES.md](backend/app/data/SOURCES.md) for origins and licences.
 
-### Data Processing
-- RapidFuzz
-- Brand-to-generic lookup
-
-### Dataset
-- Curated Drug Interaction Dataset (JSON/CSV)
-
----
-
-## Planned Workflow
-
-Patient Profile
-
-↓
-
-Prescription Upload / Manual Entry
-
-↓
-
-OCR
-
-↓
-
-Medicine Name Normalization
-
-↓
-
-Drug Interaction Lookup
-
-↓
-
-Context-Aware Explanation
-
-↓
-
-Risk Report
-
----
-
-## Project Structure
+## Folders
 
 ```
 MediSense/
-├── backend/                # FastAPI application
-│   ├── app/
-│   │   ├── main.py         # App entrypoint, CORS, router wiring
-│   │   ├── api/routes/     # patients.py, prescriptions.py
-│   │   ├── services/       # normalization, interaction engine, OCR, Gemini explanations
-│   │   ├── db/              # SQLAlchemy models + session
-│   │   ├── schemas/         # Pydantic request/response models
-│   │   ├── core/config.py   # Settings loaded from environment/.env
-│   │   └── data/             # Curated JSON datasets (interactions, brand→generic)
-│   ├── tests/                # pytest suite
-│   ├── requirements.txt
-│   └── .env.example
-├── frontend/                 # Next.js (App Router) + React + Tailwind
-│   ├── app/                  # Pages: /, /patients/[id], /reports/[prescriptionId]
-│   ├── components/           # PatientForm, PrescriptionForm, RiskReportView, ...
-│   ├── lib/api.ts             # Typed fetch client for the backend
-│   └── .env.local.example
-└── docs/
-    ├── KNOWLEDGE_BASE.md          # Concepts, architecture, tradeoffs
-    ├── IMPLEMENTATION_WORKFLOW.md # Exact step-by-step build workflow
-    └── DEBUGGING_LOG.md           # Real issues hit during development and how they were fixed
+├── start.bat      one-click start for Windows
+├── backend/       FastAPI, SQLite, datasets (app/data), tests
+├── frontend/      Next.js website, unit tests, browser tests (e2e/)
+└── docs/          ARCHITECTURE.md (current design), CHATBOT.md, older build notes
 ```
 
----
-
-## Getting Started
-
-### Prerequisites
-
-- Python 3.11+ (3.11 recommended; used during development for best wheel availability)
-- Node.js 20+ and npm
-- (Optional) [Tesseract OCR](https://github.com/tesseract-ocr/tesseract) binary installed separately, only needed for the image-upload flow
-- (Optional) A [Google Gemini API key](https://ai.google.dev/), only needed for LLM-generated explanations — without it, the app falls back to deterministic template explanations
-
-### 1. Backend setup
-
-```bash
-cd backend
-python -m venv venv
-venv\Scripts\activate          # Windows
-# source venv/bin/activate     # macOS/Linux
-pip install -r requirements.txt
-copy .env.example .env         # Windows: copy, macOS/Linux: cp
-```
-
-Edit `backend/.env` if you have a Gemini API key or a non-default Tesseract path. Then run:
-
-```bash
-uvicorn app.main:app --reload --port 8000
-```
-
-Verify: open http://localhost:8000/health — should return `{"status":"ok","app":"MediSense"}`. Interactive API docs are at http://localhost:8000/docs.
-
-### 2. Frontend setup
-
-```bash
-cd frontend
-npm install
-copy .env.local.example .env.local   # Windows: copy, macOS/Linux: cp
-npm run dev
-```
-
-Verify: open http://localhost:3000 — you should see the Patients page.
-
-### 3. Run the tests
-
-```bash
-cd backend
-venv\Scripts\python -m pytest -v
-```
-
-### Environment variables
-
-| Location | Variable | Required | Purpose |
-|---|---|---|---|
-| `backend/.env` | `GEMINI_API_KEY` | No | Enables LLM-generated explanations; falls back to a template if unset |
-| `backend/.env` | `GEMINI_MODEL` | No | Defaults to `gemini-1.5-flash` |
-| `backend/.env` | `TESSERACT_CMD` | No (Windows-only, if not on PATH) | Full path to `tesseract.exe` |
-| `backend/.env` | `DATABASE_URL` | No | Defaults to a local SQLite file; set for Postgres/MySQL in production |
-| `frontend/.env.local` | `NEXT_PUBLIC_API_BASE_URL` | Yes | URL the browser/server use to reach the FastAPI backend |
-
-See `docs/IMPLEMENTATION_WORKFLOW.md` for the full step-by-step build log, including exact commands and the reasoning behind each choice.
-
----
-
-## Future Scope
-
-- Drug-condition contraindication checking
-- Drug-allergy detection
-- Medication reminder system
-- Doctor dashboard
-- Electronic Health Record integration
-- Multi-language support
-
----
-
-## Documentation
-
-- [`docs/KNOWLEDGE_BASE.md`](docs/KNOWLEDGE_BASE.md) — architecture, concepts, and the reasoning behind every major technical decision
-- [`docs/IMPLEMENTATION_WORKFLOW.md`](docs/IMPLEMENTATION_WORKFLOW.md) — the exact, ordered steps (and commands) used to build this project from an empty repository
-- [`docs/DEBUGGING_LOG.md`](docs/DEBUGGING_LOG.md) — real issues encountered during development, root causes, and fixes
-
----
+Settings are optional: see `backend/.env.example` and `frontend/.env.example`.
 
 ## Disclaimer
 
-MediSense is intended as an educational and decision-support tool.
-
-It does **not** replace professional medical advice, diagnosis, or treatment.
-
-Always consult a qualified healthcare professional before making medication decisions.
-
----
-
-**Interface screenshots** (not produced by code in this repository):
-
-<img width="1236" height="806" alt="image" src="https://github.com/user-attachments/assets/6b10f72b-ad37-4755-a5be-659ffed6a40d" />
-<img width="742" height="817" alt="image" src="https://github.com/user-attachments/assets/e994292b-7c78-464a-bdd0-60364db63095" />
-
+MediSense is a medication information and decision-support tool. It does not diagnose, prescribe or replace advice from your doctor or pharmacist.

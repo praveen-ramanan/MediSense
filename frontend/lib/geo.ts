@@ -57,8 +57,11 @@ export function radarPosition(distanceM: number, bearingDeg: number, radiusM: nu
   return { x: size / 2 + r * Math.sin(theta), y: size / 2 - r * Math.cos(theta) };
 }
 
+/** Overpass does not sort by distance, so ask for plenty and keep the nearest. */
+export const MAX_RESULTS = 40;
+
 export function overpassQuery(center: LatLng, radiusM: number): string {
-  return `[out:json][timeout:20];(node(around:${Math.round(radiusM)},${center.lat},${center.lon})[amenity=pharmacy];way(around:${Math.round(radiusM)},${center.lat},${center.lon})[amenity=pharmacy];);out center 40;`;
+  return `[out:json][timeout:20];(node(around:${Math.round(radiusM)},${center.lat},${center.lon})[amenity=pharmacy];way(around:${Math.round(radiusM)},${center.lat},${center.lon})[amenity=pharmacy];);out center 300;`;
 }
 
 type OverpassElement = {
@@ -96,7 +99,7 @@ export function parseOverpass(json: unknown, origin: LatLng): Pharmacy[] {
       walkMin: walkingMinutes(distanceM),
     });
   }
-  return out.sort((a, b) => a.distanceM - b.distanceM);
+  return out.sort((a, b) => a.distanceM - b.distanceM).slice(0, MAX_RESULTS);
 }
 
 /** Clearly fake pharmacies around a point, used only when live data is unavailable. */
@@ -128,4 +131,13 @@ export function samplePharmacies(origin: LatLng): Pharmacy[] {
 
 export function directionsUrl(p: { lat: number; lon: number }) {
   return `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lon}&travelmode=walking`;
+}
+
+/** First hit of a Nominatim place search, or null. */
+export function parsePlace(json: unknown): (LatLng & { name: string }) | null {
+  const hit = Array.isArray(json) ? (json[0] as { lat?: unknown; lon?: unknown; display_name?: unknown } | undefined) : undefined;
+  const lat = Number(hit?.lat ?? NaN);
+  const lon = Number(hit?.lon ?? NaN);
+  if (!Number.isFinite(lat) || !Number.isFinite(lon)) return null;
+  return { lat, lon, name: String(hit?.display_name ?? "").split(",").slice(0, 2).join(",") };
 }

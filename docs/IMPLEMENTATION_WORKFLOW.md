@@ -1,5 +1,7 @@
 # MediSense — Implementation Workflow
 
+> **History.** This describes the first version (`/patients`, `/prescriptions`, no login). For the app as it is now, read [`ARCHITECTURE.md`](ARCHITECTURE.md) and the [main README](../README.md).
+
 This document records the **exact, ordered steps** used to build MediSense from an empty repository (containing only a `README.md` and `LICENSE`). Follow it in order to recreate the project yourself. Commands are shown as run on Windows with Git Bash (the environment this was built in); PowerShell/macOS/Linux equivalents are noted where they differ.
 
 ---

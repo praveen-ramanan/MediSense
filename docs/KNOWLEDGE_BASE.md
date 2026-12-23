@@ -1,5 +1,7 @@
 # MediSense — Knowledge Base
 
+> **History.** This describes the first version (`/patients`, `/prescriptions`, no login). For the app as it is now, read [`ARCHITECTURE.md`](ARCHITECTURE.md) and the [main README](../README.md). The reasoning in sections 1, 5, 6 and 14 still holds.
+
 This document explains the *reasoning* behind MediSense, not just its code. It is written so that you can recreate the project from scratch and understand **why** each piece exists, not only **what** it does. Read `IMPLEMENTATION_WORKFLOW.md` alongside this for the exact build sequence.
 
 ---

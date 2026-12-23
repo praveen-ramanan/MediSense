@@ -1,31 +1,30 @@
-import { describe, expect, it } from "vitest";
-import { formatApiErrorDetail } from "@/lib/api";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { api, OFFLINE_MESSAGE } from "@/lib/api";
 
-describe("formatApiErrorDetail", () => {
-  it("passes a plain string detail through", () => {
-    expect(formatApiErrorDetail({ detail: "Patient not found" }, "Not Found")).toBe("Patient not found");
+const answer = (status: number, body: string | null) => vi.stubGlobal("fetch", vi.fn(async () => new Response(body, { status })));
+afterEach(() => vi.unstubAllGlobals());
+
+describe("api client", () => {
+  it("passes on the server's own message and code", async () => {
+    answer(409, JSON.stringify({ code: "confirm_first", message: "Please confirm Coumadn.", request_id: "1" }));
+    await expect(api.runCheck("p1")).rejects.toMatchObject({ status: 409, code: "confirm_first", message: "Please confirm Coumadn." });
   });
 
-  it("turns a FastAPI 422 array into readable text, never [object Object]", () => {
-    const body = {
-      detail: [
-        { loc: ["body", "name"], msg: "Field required", type: "missing" },
-        { loc: ["body", "age"], msg: "Input should be greater than or equal to 0", type: "greater_than_equal" },
-      ],
-    };
-    const text = formatApiErrorDetail(body, "Unprocessable Entity");
-    expect(text).toBe("Name: Field required · Age: Input should be greater than or equal to 0");
-    expect(text).not.toContain("[object Object]");
+  it("says the backend is down for a proxy error page or no connection", async () => {
+    answer(500, "Internal Server Error");
+    await expect(api.state()).rejects.toMatchObject({ code: "offline", message: OFFLINE_MESSAGE });
+    vi.stubGlobal("fetch", vi.fn(async () => { throw new TypeError("Failed to fetch"); }));
+    await expect(api.state()).rejects.toMatchObject({ status: 0, code: "offline" });
   });
 
-  it("uses the parent field name for list items", () => {
-    const body = { detail: [{ loc: ["body", "medicine_names", 0], msg: "String too short" }] };
-    expect(formatApiErrorDetail(body, "x")).toBe("String too short");
+  it("accepts an empty 204 answer", async () => {
+    answer(204, null);
+    await expect(api.logout()).resolves.toBeUndefined();
   });
 
-  it("falls back to status text for an empty or malformed body", () => {
-    expect(formatApiErrorDetail(null, "Bad Gateway")).toBe("Bad Gateway");
-    expect(formatApiErrorDetail({ detail: [{ foo: 1 }] }, "Bad Request")).toBe("Bad Request");
-    expect(formatApiErrorDetail({}, "")).toBe("Request failed.");
+  it("escapes what the user typed", async () => {
+    answer(200, "[]");
+    await api.searchMedicines("a&b=c");
+    expect(fetch).toHaveBeenCalledWith("/api/medicines/search?q=a%26b%3Dc", expect.anything());
   });
 });

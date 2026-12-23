@@ -26,8 +26,8 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
           <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs font-semibold text-slate-500 md:justify-end">
             <Link href="/#safety">Safety and disclaimer</Link>
             <Link href="/app/profile#privacy">Privacy</Link>
-            <Link href="/admin">Admin (demo)</Link>
-            <Link href="/live">Live API version</Link>
+            <Link href="/login?portal=caregiver">Caregiver login</Link>
+            <Link href="/login?portal=admin">Staff login</Link>
           </div>
         </div>
       </footer>

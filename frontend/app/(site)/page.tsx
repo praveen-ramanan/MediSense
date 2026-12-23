@@ -46,8 +46,8 @@ export default function LandingPage() {
               <Link href="/register" className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-white px-5 text-sm font-bold text-indigo-700 shadow-lg hover:bg-indigo-50">
                 Start free <ArrowRight className="h-4 w-4" />
               </Link>
-              <Link href="/app" className="glass-dark inline-flex min-h-12 items-center gap-2 rounded-xl px-5 text-sm font-bold hover:bg-white/25">
-                Open the demo app
+              <Link href="/login" className="glass-dark inline-flex min-h-12 items-center gap-2 rounded-xl px-5 text-sm font-bold hover:bg-white/25">
+                Log in
               </Link>
             </div>
           </div>
@@ -81,7 +81,7 @@ export default function LandingPage() {
         <h2 className="mt-1 text-center text-3xl font-extrabold">Three steps to a clear answer</h2>
         <div className="mt-8 grid gap-5 md:grid-cols-3">
           {[
-            { icon: <ScanLine className="h-6 w-6" />, color: "from-teal-400 to-emerald-500", title: "1. Add or scan medicines", body: "Type names with autocomplete, or scan a prescription. Indian brand names are mapped to their generic ingredients." },
+            { icon: <ScanLine className="h-6 w-6" />, color: "from-teal-400 to-emerald-500", title: "1. Add or scan medicines", body: "Type names with autocomplete, or scan a prescription. Brand names are mapped to their generic ingredients." },
             { icon: <ListChecks className="h-6 w-6" />, color: "from-indigo-500 to-violet-500", title: "2. Confirm the list", body: "You always review what we found before anything is checked. Unsure matches are marked amber, unknown ones red." },
             { icon: <FileText className="h-6 w-6" />, color: "from-pink-500 to-rose-500", title: "3. Get a sourced report", body: "Each finding shows severity, mechanism, evidence and source, with a plain-language explanation and what to ask your doctor." },
           ].map((s) => (
@@ -99,7 +99,7 @@ export default function LandingPage() {
         {[
           { icon: <Users className="h-5 w-5" />, title: "Family profiles", body: "Switch between your own and your parents’ medicines." },
           { icon: <HeartHandshake className="h-5 w-5" />, title: "Caregiver access", body: "Patient-approved access with scopes and an expiry date." },
-          { icon: <BellRing className="h-5 w-5" />, title: "Reminders", body: "Dose times, refill alerts and missed-dose alerts to caregivers." },
+          { icon: <BellRing className="h-5 w-5" />, title: "Reminders", body: "Dose times, browser reminders, and late doses shown to caregivers." },
           { icon: <FileText className="h-5 w-5" />, title: "PDF reports", body: "Take a clean summary to your next doctor visit." },
         ].map((f) => (
           <Card key={f.title} className="lift p-5">
@@ -126,7 +126,7 @@ export default function LandingPage() {
             <Bot className="h-7 w-7 text-indigo-500" />
             <p className="mt-3 font-bold">Restricted AI explanation</p>
             <p className="mt-1 text-sm text-slate-600">
-              The AI only rewords verified findings, never sees your name, and is blocked from giving dosing or stop/start advice.
+              The AI only rewords verified findings, never receives your name, and only runs if you agree to it.
             </p>
           </Card>
           <Card className="p-6">

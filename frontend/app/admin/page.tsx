@@ -1,4 +1,4 @@
-import { AdminConsole } from "@/components/demo/AdminConsole";
+import { AdminConsole } from "@/components/app/AdminConsole";
 
 export default function AdminPage() {
   return <AdminConsole />;

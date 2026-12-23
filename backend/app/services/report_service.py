@@ -1,65 +1,51 @@
-import json
+"""Runs a check for a profile and stores the result as a snapshot."""
 
 from sqlalchemy.orm import Session
 
-from app.db.models import Prescription
-from app.schemas.schemas import RiskReport
-from app.services.explanation_service import explain_interactions
-from app.services.interaction_engine import compute_overall_risk, find_interactions
-from app.services.normalization_service import normalize_medicine_list
+from app.db.models import Notification, Profile, Report
+from app.services.explanation_service import explain
+from app.services.interaction_engine import Medicine, check
+from app.services.rule_service import active_rules
 
 
-def build_report_for_names(
+def create_report(
     db: Session,
-    patient_id: int,
-    medicine_names: list[str],
+    profile: Profile,
+    medicines: list[tuple[Medicine, str]],
     source: str,
-    raw_text: str | None = None,
-) -> RiskReport:
-    """Run the full pipeline (normalize -> detect -> explain) for a list of
-    free-text medicine names, persist the prescription, and return the report.
-    """
-    normalized = normalize_medicine_list(medicine_names)
-    interactions, unknown_pairs = find_interactions(normalized)
-    interactions = explain_interactions(interactions)
-    overall_risk = compute_overall_risk(interactions)
-
-    prescription = Prescription(
-        patient_id=patient_id,
+    use_ai: bool,
+) -> Report:
+    """`medicines` pairs each medicine with its match confidence. Does not commit."""
+    rules, version = active_rules(db)
+    result = check([m for m, _ in medicines], rules)
+    lines, explained_by = explain(result, use_ai)
+    report = Report(
+        profile_id=profile.id,
         source=source,
-        raw_text=raw_text,
-        medicines_json=json.dumps([m.model_dump() for m in normalized]),
+        ruleset_version=version,
+        overall=result.overall,
+        snapshot={
+            **result.model_dump(by_alias=True, mode="json"),
+            "medicines": [
+                {"name": m.name, "generic": m.generic, "confidence": confidence}
+                for m, confidence in medicines
+            ],
+            "explanation": lines,
+            "explanationSource": explained_by,
+        },
     )
-    db.add(prescription)
-    db.commit()
-    db.refresh(prescription)
-
-    return RiskReport(
-        prescription_id=prescription.id,
-        patient_id=patient_id,
-        medicines=normalized,
-        interactions=interactions,
-        unknown_pairs=unknown_pairs,
-        overall_risk_level=overall_risk,
-    )
-
-
-def rebuild_report_from_prescription(prescription: Prescription) -> RiskReport:
-    """Recompute a report from a stored prescription's normalized medicine
-    list, so a report can be re-fetched without re-running OCR/normalization.
-    """
-    from app.schemas.schemas import NormalizedMedicine
-
-    medicines = [NormalizedMedicine(**m) for m in json.loads(prescription.medicines_json)]
-    interactions, unknown_pairs = find_interactions(medicines)
-    interactions = explain_interactions(interactions)
-    overall_risk = compute_overall_risk(interactions)
-
-    return RiskReport(
-        prescription_id=prescription.id,
-        patient_id=prescription.patient_id,
-        medicines=medicines,
-        interactions=interactions,
-        unknown_pairs=unknown_pairs,
-        overall_risk_level=overall_risk,
-    )
+    db.add(report)
+    if result.overall == "high":
+        top = result.findings[0]
+        db.add(
+            Notification(
+                user_id=profile.owner_id,
+                profile_id=profile.id,
+                tone="danger",
+                title=f"High-risk combination for {profile.name}",
+                body=f"{top.drug_a.capitalize()} + {top.drug_b} is a {top.severity} interaction. "
+                "Talk to a doctor or pharmacist.",
+            )
+        )
+    db.flush()
+    return report

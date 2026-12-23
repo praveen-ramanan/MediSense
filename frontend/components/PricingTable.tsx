@@ -3,25 +3,25 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Check } from "lucide-react";
-import type { Plan } from "@/lib/demo/types";
-import { PLAN_PRICES } from "@/lib/demo/actions";
+import type { Plan } from "@/lib/app/types";
+import { PLAN_PRICES } from "@/lib/plans";
 import { cn } from "@/lib/utils";
 
 export const PLAN_FEATURES: Record<Plan, { title: string; tagline: string; features: string[] }> = {
   free: {
     title: "Free",
     tagline: "For checking your own medicines",
-    features: ["1 personal profile", "Manual medicine entry", "Basic interaction check with severity", "30 days of history", "Basic time-based reminders"],
+    features: ["1 personal profile", "Manual medicine entry", "Basic interaction check with severity", "30 days of history", "Dose reminders in your browser"],
   },
   premium: {
     title: "Premium",
     tagline: "For people on several medicines",
-    features: ["Up to 3 profiles (you + 2 managed)", "Prescription scan (OCR) with review screen", "Detailed reports: mechanism, evidence, sources", "Full, searchable history", "Refill alerts and missed-dose tracking", "PDF reports for doctor visits"],
+    features: ["Up to 3 profiles (you + 2 managed)", "Prescription scan (OCR) with review screen", "Detailed reports: mechanism, evidence, sources", "Full, searchable history", "Missed-dose tracking", "Print or save reports as PDF"],
   },
   family: {
     title: "Family",
     tagline: "For caregivers managing parents",
-    features: ["Up to 6 family profiles", "Up to 4 caregiver seats", "Everything in Premium, for every profile", "Missed-dose alerts to caregivers", "Central caregiver dashboard", "Family summary PDF"],
+    features: ["Up to 6 family profiles", "Everything in Premium, for every profile", "Caregiver dashboard for everyone you manage", "Late doses shown to caregivers"],
   },
 };
 
@@ -106,7 +106,7 @@ export function PricingTable({
                     featured ? "bg-white text-indigo-700" : "bg-gradient-to-r from-teal-500 to-indigo-600 text-white"
                   )}
                 >
-                  {plan === "free" ? "Start free" : "Start 14-day trial"}
+                  {plan === "free" ? "Start free" : `Choose ${info.title}`}
                 </Link>
               )}
             </div>
@@ -114,7 +114,7 @@ export function PricingTable({
         })}
       </div>
       <p className="mt-4 text-center text-xs text-slate-500">
-        Proposed pricing from the product spec draft, in INR assumed inclusive of GST. Not final.
+        Demo pricing. MediSense does not take payments.
       </p>
     </div>
   );

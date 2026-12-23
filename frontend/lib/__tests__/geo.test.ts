@@ -4,7 +4,9 @@ import {
   distanceMeters,
   formatDistance,
   formatEta,
+  MAX_RESULTS,
   parseOverpass,
+  parsePlace,
   radarPosition,
   samplePharmacies,
   walkingMinutes,
@@ -60,6 +62,19 @@ describe("parseOverpass", () => {
     expect(list.map((p) => p.name)).toEqual(["Near Brand", "Unnamed pharmacy", "Far Pharmacy"]);
     expect(list[0].address).toBe("12 Anna Salai");
     expect(list[2].openingHours).toBe("24/7");
+  });
+
+  it("keeps the nearest ones when there are many", () => {
+    const elements = Array.from({ length: 60 }, (_, i) => ({ type: "node", id: i, lat: origin.lat + (60 - i) * 0.0001, lon: origin.lon }));
+    const list = parseOverpass({ elements }, origin);
+    expect(list).toHaveLength(MAX_RESULTS);
+    expect(list[0].id).toContain("59");
+  });
+
+  it("reads a place search answer, or null when nothing was found", () => {
+    expect(parsePlace([{ lat: "13.04", lon: "80.23", display_name: "T. Nagar, Chennai, India" }])).toEqual({ lat: 13.04, lon: 80.23, name: "T. Nagar, Chennai" });
+    expect(parsePlace([])).toBeNull();
+    expect(parsePlace({ error: "x" })).toBeNull();
   });
 
   it("returns an empty list for a malformed response", () => {
