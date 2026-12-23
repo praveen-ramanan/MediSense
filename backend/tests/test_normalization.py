@@ -1,5 +1,7 @@
 import pytest
 
+from app.core.config import get_settings
+from app.services import normalization_service
 from app.services.interaction_engine import dataset_rules
 from app.services.normalization_service import known_names, normalize_medicine_name, search_names
 
@@ -32,6 +34,7 @@ def test_misspelling_is_a_guess_that_needs_confirming(typo, generic):
     assert result.suggestion
 
 
+@pytest.mark.brand_list
 @pytest.mark.parametrize("name", ["Tylenol Extra Strength", "Dolo 650 Xyz"])
 def test_known_name_with_extra_words_needs_confirming(name):
     assert normalize_medicine_name(name).confidence == "fuzzy"
@@ -56,3 +59,37 @@ def test_search_puts_prefix_matches_first():
     assert search_names("l") == []
     assert {r["generic"] for r in search_names("coumad")} == {"warfarin"}
     assert set(labels) <= set(known_names())
+
+
+@pytest.fixture()
+def no_brand_list(monkeypatch, tmp_path):
+    """The app as it runs from a copy without app/data/india_brands.csv."""
+    cached = (
+        normalization_service.indian_brands, normalization_service.ingredient_names,
+        normalization_service.known_names, normalization_service._all_keys,
+    )
+    for function in cached:
+        function.cache_clear()
+    monkeypatch.setattr(get_settings(), "indian_brands_path", tmp_path / "missing.csv")
+    yield
+    for function in cached:
+        function.cache_clear()
+
+
+@pytest.mark.parametrize(
+    "name, generic, confidence",
+    [
+        ("Coumadin", "warfarin", "exact"),
+        ("paracetamol", "acetaminophen", "exact"),
+        ("Dolo 650", "dolo 650", "unknown"),
+        ("Benadryl", "diphenhydramine", "fuzzy"),  # another medicine in India, so still confirmed
+        ("Zocor", "simvastatin", "fuzzy"),
+    ],
+)
+def test_without_the_brand_list_the_rest_still_works(no_brand_list, name, generic, confidence):
+    result = normalize_medicine_name(name)
+    assert (result.generic_name, result.confidence) == (generic, confidence)
+
+
+def test_search_works_without_the_brand_list(no_brand_list):
+    assert {r["generic"] for r in search_names("coumad")} == {"warfarin"}

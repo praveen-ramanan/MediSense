@@ -48,7 +48,7 @@ Password for all: `Demo-pass-2026`. The login page has one-click buttons for the
 
 - **Three portals**: patient `/app`, caregiver `/care`, staff `/admin`. The server checks every request, not only the page.
 - **Medicine list** with brand-to-generic matching. A fuzzy match must be confirmed before it can enter a check.
-- **220,000 Indian product names** matched to ingredients. A name with several meanings is never guessed.
+- **220,000 Indian product names** matched to ingredients. A name with several meanings is never guessed. The name list is an optional file (`backend/app/data/india_brands.csv`) that the public repo leaves out until its licence is settled; without it, most Indian brands are "not assessed".
 - **Double-dose warning** when two medicines share an ingredient, such as Dolo 650 and Combiflam.
 - **Prescription scan**: photo or typed lines, a review screen, then a check against the current list too. Photos are never stored.
 - **Ask MediSense**, a chatbot that answers from the checker and names its sources. Optional AI reads the question, never the answer. Setup: [docs/CHATBOT.md](docs/CHATBOT.md).

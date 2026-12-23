@@ -14,10 +14,24 @@ from sqlalchemy.pool import StaticPool
 
 from app.api.routes import chat
 from app.core import security
+from app.core.config import get_settings
 from app.db.database import Base, get_db
 from app.main import app
 
 PASSWORD = "correct-horse-1"
+
+
+def pytest_configure(config):
+    config.addinivalue_line("markers", "brand_list: needs the optional app/data/india_brands.csv")
+
+
+def pytest_collection_modifyitems(items):
+    """A public copy of the project may leave the Indian brand list out."""
+    if get_settings().indian_brands_path.is_file():
+        return
+    for item in items:
+        if item.get_closest_marker("brand_list"):
+            item.add_marker(pytest.mark.skip(reason="app/data/india_brands.csv is not in this copy"))
 
 
 @pytest.fixture(autouse=True)

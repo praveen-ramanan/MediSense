@@ -146,6 +146,7 @@ def test_one_medicine_and_an_empty_list(asha):
     assert_no_promise(reply)
 
 
+@pytest.mark.brand_list
 def test_double_dose(asha):
     asha.add("Dolo 650")
     reply = ask(asha, "Can I take Crocin?")
@@ -283,6 +284,7 @@ def test_what_we_do_not_check_is_said(asha, message, word):
 # ---------- reading without AI ----------
 
 
+@pytest.mark.brand_list
 @pytest.mark.parametrize(
     ("text", "names"),
     [
@@ -300,6 +302,7 @@ def test_find_names(text, names):
     assert find_names(text) == names
 
 
+@pytest.mark.brand_list
 def test_follow_up_uses_the_last_question():
     assert read_basic("why?", ["warfarin and aspirin"]).medicines == ["warfarin", "aspirin"]
     assert read_basic("is Crocin ok with those", ["warfarin and aspirin"]).medicines == ["Crocin", "warfarin", "aspirin"]
@@ -319,6 +322,7 @@ def claim(message, medicines, earlier=(), **extra):
     return verify({"medicines": medicines, "intent": "check_medicines", "topics": [], **extra}, message, list(earlier))
 
 
+@pytest.mark.brand_list
 def test_ai_cannot_hide_a_medicine():
     assert set(claim("is warfarin ok with aspirin", []).medicines) == {"warfarin", "aspirin"}
     assert claim("is Telma AM ok", ["Telma"]).medicines == ["Telma AM"]
@@ -346,6 +350,7 @@ def test_a_very_long_word_is_no_error():
     assert claim("warfarin " + "x" * 400, ["x" * 400, "warfarin"]).medicines
 
 
+@pytest.mark.brand_list
 def test_everyday_words_from_the_ai_must_be_confirmed():
     assert claim("something for a cold", ["cold"]).doubtful == ["cold"]
 

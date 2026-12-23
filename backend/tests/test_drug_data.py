@@ -55,6 +55,7 @@ def test_overlapping_sources_never_lower_a_severity():
             assert SEVERITY_RANK[dataset_rules()[key].severity] >= SEVERITY_RANK[rule.severity], key
 
 
+@pytest.mark.brand_list
 @pytest.mark.parametrize(
     ("name", "generic"),
     [
@@ -74,6 +75,7 @@ def test_indian_names_and_salts(name, generic):
     assert (match.generic_name, match.confidence) == (generic, "exact")
 
 
+@pytest.mark.brand_list
 def test_brand_that_may_hold_more_than_the_list_says_is_never_an_all_clear():
     """Zerodol-SP has a third ingredient that the brand list does not record."""
     assert normalize_medicine_name("Zerodol-SP").note
@@ -82,6 +84,7 @@ def test_brand_that_may_hold_more_than_the_list_says_is_never_an_all_clear():
     assert "Pan-D" in {n.name for n in result.not_assessed}
 
 
+@pytest.mark.brand_list
 @pytest.mark.parametrize("name", ["Allegra", "Doloo"])
 def test_name_with_several_meanings_is_not_guessed(name):
     match = normalize_medicine_name(name)
@@ -97,6 +100,7 @@ def test_search_puts_ingredients_before_brands():
     assert search_names("warfa")[0]["label"] == "warfarin"
 
 
+@pytest.mark.brand_list
 def test_every_ingredient_of_a_combination_is_checked():
     result = check([_med("Combiflam"), _med("warfarin")])
     assert {(f.drug_a, f.drug_b) for f in result.findings} >= {("ibuprofen", "warfarin")}
@@ -107,6 +111,7 @@ def test_ingredients_of_one_tablet_are_not_compared_with_each_other():
     assert result.findings == []
 
 
+@pytest.mark.brand_list
 def test_drug_without_any_data_is_not_assessed_instead_of_none_found():
     result = check([_med("Nise"), _med("Dolo 650")])
     assert result.no_known_pairs == []
@@ -117,6 +122,7 @@ def test_single_medicine_is_not_a_duplicate_of_itself():
     assert check([_med("Dolo 650"), _med("warfarin")]).duplicates == []
 
 
+@pytest.mark.brand_list
 def test_medicines_unknown_before_the_update_are_matched_at_start(person, db_factory):
     from app.db.models import Medication
     from app.services.rematch import rematch_unknown
@@ -135,6 +141,7 @@ def test_medicines_unknown_before_the_update_are_matched_at_start(person, db_fac
         assert rows["Xyzrol"].confidence == "unknown"
 
 
+@pytest.mark.brand_list
 def test_prescription_with_another_brand_of_a_listed_medicine_is_flagged(person):
     asha = person()
     asha.add("Glucophage")
@@ -181,12 +188,14 @@ def test_medicines_prescribed_together_on_purpose_are_not_called_dangerous(pair)
     assert rule is None or rule.severity in ("minor", "moderate")
 
 
+@pytest.mark.brand_list
 def test_medicine_known_only_by_its_group_gets_the_warning_and_a_note():
     result = check([_med("Zerodol"), _med("warfarin")])
     assert [(f.drug_a, f.drug_b) for f in result.findings] == [("aceclofenac", "warfarin")]
     assert "not its own data" in result.not_assessed[0].reason
 
 
+@pytest.mark.brand_list
 @pytest.mark.parametrize(
     ("sentence", "found"),
     [
@@ -209,6 +218,7 @@ def test_label_sentences_are_read_as_they_are_meant(sentence, found):
     assert {drug: hit["severity"] for drug, hit in build_label_data.pairs_in(label, phrases)} == found
 
 
+@pytest.mark.brand_list
 def test_sentence_that_only_lists_names_is_not_an_interaction():
     """About 8% of the first version's pairs came from table leftovers like "Lorazepam Similar to diazepam."."""
     phrases = build_label_data.vocabulary({"warfarin", "ketoconazole", "testdrug"})
@@ -226,6 +236,7 @@ def test_heart_rhythm_group_is_built_from_the_labels():
     assert "paracetamol" not in rule["group_a"]
 
 
+@pytest.mark.brand_list
 @pytest.mark.parametrize(("named_by", "expected"), [(3, True), (2, False), (0, False)])
 def test_a_medicine_joins_the_heart_rhythm_group_only_on_enough_evidence(named_by, expected):
     """Two labels naming a medicine is often a coincidence; three is a pattern."""
@@ -241,6 +252,7 @@ def test_a_medicine_whose_own_label_warns_about_the_heart_rhythm_is_in_the_group
     assert not build_label_data.lengthens_qt({"drug": "testdrug", "qt": ["Torsade with sparfloxacin."]})
 
 
+@pytest.mark.brand_list
 def test_medicines_in_one_tablet_are_not_warned_about():
     """Rifampicin and isoniazid are one TB tablet, but each label warns about the other."""
     assert pair_key("rifampin", "isoniazid") in label_rules()

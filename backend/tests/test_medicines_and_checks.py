@@ -1,3 +1,6 @@
+import pytest
+
+
 def test_generic_typed_directly_finds_the_interaction(person):
     """The bug from the mockup, end to end."""
     asha = person()
@@ -60,6 +63,7 @@ def test_moving_a_medicine_back_cannot_create_the_same_name_twice(person):
     assert asha.http.patch(f"/api/medications/{med}", json={"status": "current"}).status_code == 409
 
 
+@pytest.mark.brand_list
 def test_two_paracetamol_brands_are_reported_as_a_double_dose(person):
     asha = person()
     asha.add("Dolo 650")

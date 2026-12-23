@@ -20,3 +20,12 @@ frontend/npm-debug.log*
 .vscode/
 .DS_Store
 Thumbs.db
+
+# Kept out of the public repo until its licence is settled (see backend/app/data/SOURCES.md).
+# The app runs without it, but then knows few Indian brands.
+backend/app/data/india_brands.csv
+
+# Old copies left by updates
+_to_delete/
+
+frontend/CLAUDE.md

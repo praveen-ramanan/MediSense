@@ -8,6 +8,7 @@ offered when no similar name has different ingredients.
 
 import csv
 import json
+import logging
 from bisect import bisect_left
 from functools import lru_cache
 from heapq import nsmallest
@@ -19,11 +20,16 @@ from app.schemas.schemas import NormalizedMedicine
 from app.services.ingredients import JOINER, aliases, canonical_ingredient, clean_brand
 from app.services.interaction_engine import dataset_rules
 
+logger = logging.getLogger("medisense")
+
 FUZZY_MATCH_THRESHOLD = 80.0
 # Another product this close to the best match, with other ingredients, makes the guess unsafe.
 LOOKALIKE_MARGIN = 8.0
 # The Indian brand list records at most this many ingredients per product.
 BRAND_LIST_CAP = 2
+# Hand-checked brands sold in India with other ingredients. Kept here so that they still
+# need confirming when the optional Indian brand list is missing.
+DIFFERENT_IN_INDIA = frozenset({"benadryl", "zocor"})
 
 NOT_RECOGNISED = "Not recognised in the MediSense dataset. Check the spelling or ask your pharmacist."
 SEVERAL_MEDICINES = "This looks like more than one medicine. Enter each one separately."
@@ -48,9 +54,17 @@ def load_brand_map() -> dict[str, str]:
 
 @lru_cache
 def indian_brands() -> dict[str, frozenset[str]]:
-    """brand -> every ingredient list sold under that name."""
+    """brand -> every ingredient list sold under that name.
+
+    The file is optional, because its licence is not settled and a public copy of the
+    project may leave it out. Names only it knows are then "not assessed".
+    """
+    path = get_settings().indian_brands_path
+    if not path.is_file():
+        logger.warning("%s is missing: only ingredients and the hand-checked brands are recognised", path.name)
+        return {}
     found: dict[str, frozenset[str]] = {}
-    with open(get_settings().indian_brands_path, encoding="utf-8", newline="") as f:
+    with open(path, encoding="utf-8", newline="") as f:
         for row in csv.DictReader(f):
             key = name_key(row["brand"])
             if key:
@@ -93,7 +107,7 @@ def _disputed(key: str) -> bool:
     """The name means something else in India than in our hand-checked (mostly US) list."""
     if key not in load_brand_map() or key in ingredient_names() or key in aliases():
         return False
-    return bool(indian_brands().get(key, frozenset()) - {load_brand_map()[key]})
+    return key in DIFFERENT_IN_INDIA or bool(indian_brands().get(key, frozenset()) - {load_brand_map()[key]})
 
 
 def may_have_more_ingredients(matched: str | None) -> bool:
